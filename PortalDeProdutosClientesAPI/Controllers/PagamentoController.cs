@@ -189,7 +189,7 @@ namespace PortalDeProdutosClientesAPI.Controllers
         { "Total Arrecadado", item => item.TotalArrecadado.ToString("C2") }
     };
 
-            // 3. Gera o PDF utilizando o seu serviço existente
+            // 3. Gera o PDF utilizando o seu serviço existente      
             var pdfBytes = _relatorioPdfService.GerarTabelaPdf(
                 "Relatório de Totais por Ano - Portal de Produtos e Clientes",
                 totaisPorAno,
