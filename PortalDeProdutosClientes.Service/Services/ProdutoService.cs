@@ -14,9 +14,15 @@ namespace PortalDeProdutosClientes.Service.Services
             _repository = repository;
         }
 
-        public async Task<Produto> AdiocinarProduto(Produto produto)
+
+        public async Task<Produto> AdicionarProduto(Produto produto)
         {
-            return await _repository.AdiocinarProduto(produto);
+            return await _repository.AdicionarProduto(produto);
+        }
+
+        public Task<Produto> AdiocinarProduto(Produto produto)
+        {
+            throw new NotImplementedException();
         }
 
         public async Task AtualizarProdutoAsync(Produto produto)

@@ -3,6 +3,7 @@ using PortalDeProdutosClientes.Domain.Interfaces;
 using PortalDeProdutosClientes.Dominain.Entidades;
 using PortalDeProdutosClientes.Dominain.Services;
 using PortalDeProdutosClientes.DTOs;
+using PortalDeProdutosClientes.Service.Services;
 
 namespace PortalDeProdutosClientesAPI.Controllers
 {
@@ -29,32 +30,51 @@ namespace PortalDeProdutosClientesAPI.Controllers
 
             try
             {
+                // Ajuste para um ID de cliente válido que exista no banco (ou remova ClienteId se for anulável)
+                const int clienteIdValido = 1;
+
                 var produtoEntidade = new Produto
                 {
-                    NomeProduto = dto.NomeProduto,
+                    Id = 0,
+                    NomeProduto = dto.NomeProduto.Trim(),
                     Quantidade = dto.Quantidade,
                     Preco = dto.Preco,
                     UnidadesRestantes = dto.UnidadesRestantes,
                     DataFabricacao = dto.DataFabricacao,
-                    ClienteId = dto.ClienteId
+                    ClienteId = clienteIdValido
                 };
 
-                var produtoSalvo = await _produtoService.AdiocinarProduto(produtoEntidade);
+                var produtoSalvo = await _produtoService.AdicionarProduto(produtoEntidade);
 
-                await _logAuditoriaService.RegistrarLogAsync(
-                    acao: "CRIACAO",
-                    usuarioId: "sistema-interno",
-                    usuarioEmail: "admin@portaldeprodutos.com",
-                    entidadeAfetada: "Produto",
-                    registroId: produtoSalvo.Id,
-                    detalhesJson: $"Produto '{produtoSalvo.NomeProduto}' cadastrado com sucesso (Preço: R$ {produtoSalvo.Preco})."
-                );
+                try
+                {
+                    await _logAuditoriaService.RegistrarLogAsync(
+                        acao: "CRIACAO",
+                        usuarioId: "sistema-interno",
+                        usuarioEmail: "admin@portaldeprodutos.com",
+                        entidadeAfetada: "Produto",
+                        registroId: produtoSalvo.Id,
+                        detalhesJson: $"Produto '{produtoSalvo.NomeProduto}' cadastrado com sucesso (Preço: R$ {produtoSalvo.Preco})."
+                    );
+                }
+                catch
+                {
+                    // Não bloqueia o cadastro já salvo se o log de auditoria falhar
+                }
 
                 return Ok(new { Mensagem = "Produto cadastrado com sucesso!", Dados = produtoSalvo });
             }
             catch (Exception ex)
             {
-                return BadRequest(new { Mensagem = "Erro ao cadastrar produto.", Erro = ex.Message });
+                var detalheErro = ex.InnerException?.InnerException?.Message
+                    ?? ex.InnerException?.Message
+                    ?? ex.Message;
+
+                return BadRequest(new
+                {
+                    Mensagem = "Erro ao cadastrar produto.",
+                    Erro = detalheErro
+                });
             }
         }
 

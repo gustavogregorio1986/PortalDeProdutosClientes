@@ -9,7 +9,7 @@ namespace PortalDeProdutosClientes.Dominain.Services
 {
     public interface IProdutoService
     {
-        Task<Produto> AdiocinarProduto(Produto produto);
+        Task<Produto> AdicionarProduto(Produto produto);
 
         Task<List<Produto>> ListarTodosProdutos();
 

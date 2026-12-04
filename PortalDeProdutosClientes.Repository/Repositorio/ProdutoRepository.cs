@@ -19,7 +19,7 @@ namespace PortalDeProdutosClientes.Repository.Repositorio
             _context = context;
         }
 
-        public async Task<Produto> AdiocinarProduto(Produto produto)
+        public async Task<Produto> AdicionarProduto(Produto produto) 
         {
             await _context.AddAsync(produto);
             await _context.SaveChangesAsync();

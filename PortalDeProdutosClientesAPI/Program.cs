@@ -23,6 +23,7 @@ namespace PortalDeProdutosClientesAPI
             var builder = WebApplication.CreateBuilder(args);
 
             // Add services to the container.
+            const string AngularPolicy = "AngularPolicy";
 
             builder.Services.AddControllers();
             // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
@@ -49,6 +50,16 @@ namespace PortalDeProdutosClientesAPI
             // Junto com os outros serviços (builder.Services...)
             builder.Services.AddScoped<IRelatorioPdfService, RelatorioPdfService>();
 
+            builder.Services.AddCors(options =>
+            {
+                options.AddPolicy(name: AngularPolicy, policy =>
+                {
+                    policy.WithOrigins("http://localhost:4200")
+                          .AllowAnyHeader()
+                          .AllowAnyMethod();
+                });
+            });
+
             builder.Services.AddStackExchangeRedisCache(options =>
             {
                 options.Configuration = "localhost:6379";
@@ -67,6 +78,8 @@ namespace PortalDeProdutosClientesAPI
             app.UseHttpsRedirection();
 
             app.UseAuthorization();
+
+            app.UseCors(AngularPolicy);
 
 
             app.MapControllers();
