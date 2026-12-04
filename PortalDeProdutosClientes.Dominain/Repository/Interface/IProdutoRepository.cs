@@ -1,4 +1,5 @@
-﻿using PortalDeProdutosClientes.Dominain.Entidades;
+﻿using PortalDeProdutosClientes.Dominain.DTOs;
+using PortalDeProdutosClientes.Dominain.Entidades;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -18,5 +19,9 @@ namespace PortalDeProdutosClientes.Dominain.Repository.Interface
         Task AtualizarAsync(Produto produto);
         Task DeletarAsync(int id);
 
+        Task<List<GraficoResumoItemDto>> ObterResumoEstoqueProdutosAsync(int top, CancellationToken ct = default);
+        Task<List<GraficoResumoItemDto>> ObterResumoPrecoProdutosAsync(int top, CancellationToken ct = default);
     }
+
 }
+

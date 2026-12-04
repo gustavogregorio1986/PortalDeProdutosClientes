@@ -1,6 +1,8 @@
-﻿using PortalDeProdutosClientes.Dominain.Entidades;
+﻿using PortalDeProdutosClientes.Dominain.DTOs;
+using PortalDeProdutosClientes.Dominain.Entidades;
 using PortalDeProdutosClientes.Dominain.Repository.Interface;
 using PortalDeProdutosClientes.Dominain.Services;
+using PortalDeProdutosClientes.Repository.Repositorio;
 
 
 namespace PortalDeProdutosClientes.Service.Services
@@ -47,6 +49,41 @@ namespace PortalDeProdutosClientes.Service.Services
         public async Task<List<Produto>> ListarTodosProdutos()
         {
             return await _repository.ListarTodosProdutos();
+        }
+
+        public async Task<GraficoDadosDto> ObterGraficoEstoqueAsync(
+         int top = 6,
+         CancellationToken ct = default)
+        {
+            var limite = NormalizarTop(top);
+            var itens = await _repository.ObterResumoEstoqueProdutosAsync(limite, ct);
+
+            return MapearParaGrafico(itens);
+        }
+
+        public async Task<GraficoDadosDto> ObterGraficoPrecoAsync(
+            int top = 6,
+            CancellationToken ct = default)
+        {
+            var limite = NormalizarTop(top);
+            var itens = await _repository.ObterResumoPrecoProdutosAsync(limite, ct);
+
+            return MapearParaGrafico(itens);
+        }
+
+        private static int NormalizarTop(int top)
+        {
+            return top is < 1 or > 50 ? 6 : top;
+        }
+
+        private static GraficoDadosDto MapearParaGrafico(IEnumerable<GraficoResumoItemDto> itens)
+        {
+            var lista = itens.ToList();
+
+            return new GraficoDadosDto(
+                Labels: lista.Select(x => x.Label).ToList(),
+                Valores: lista.Select(x => x.Valor).ToList()
+            );
         }
     }
 }

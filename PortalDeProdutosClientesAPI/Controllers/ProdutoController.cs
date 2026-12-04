@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using PortalDeProdutosClientes.Domain.Interfaces;
+using PortalDeProdutosClientes.Dominain.DTOs;
 using PortalDeProdutosClientes.Dominain.Entidades;
 using PortalDeProdutosClientes.Dominain.Services;
 using PortalDeProdutosClientes.DTOs;
@@ -180,6 +181,24 @@ namespace PortalDeProdutosClientesAPI.Controllers
 
             var nomeArquivo = $"relatorio-produtos-{DateTime.Now:yyyyMMdd-HHmm}.pdf";
             return File(pdfBytes, "application/pdf", nomeArquivo);
+        }
+
+        [HttpGet("grafico-estoque")]
+        public async Task<ActionResult<GraficoDadosDto>> ObterGraficoEstoque(
+        [FromQuery] int top = 6,
+        CancellationToken ct = default)
+        {
+            var resultado = await _produtoService.ObterGraficoEstoqueAsync(top, ct);
+            return Ok(resultado);
+        }
+
+        [HttpGet("grafico-preco")]
+        public async Task<ActionResult<GraficoDadosDto>> ObterGraficoPreco(
+            [FromQuery] int top = 6,
+            CancellationToken ct = default)
+        {
+            var resultado = await _produtoService.ObterGraficoPrecoAsync(top, ct);
+            return Ok(resultado);
         }
     }
 }
